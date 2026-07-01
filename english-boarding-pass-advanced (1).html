@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Boarding Pass — Advanced (B2–C2)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+.epx-root {
+  font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+  background: #0B1729;
+  color: #F3EFE4;
+  min-height: 100vh;
+  padding: 28px 14px 60px;
+}
+.epx-wrap { max-width: 720px; margin: 0 auto; }
+
+.epx-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.epx-display { font-family: 'Space Grotesk', sans-serif; }
+.epx-mono { font-family: 'JetBrains Mono', monospace; }
+
+.epx-ticket {
+  background: #F3EFE4;
+  color: #12213D;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+  position: relative;
+}
+.epx-ticket-top { padding: 22px 24px 18px; }
+.epx-perf-row { position: relative; height: 0; }
+.epx-punch { position: absolute; top: -13px; width: 26px; height: 26px; border-radius: 50%; background: #0B1729; }
+.epx-punch.left { left: -13px; }
+.epx-punch.right { right: -13px; }
+.epx-perf-line { border-top: 2px dashed rgba(18,33,61,0.28); margin: 0 22px; }
+.epx-ticket-bottom { padding: 18px 24px 22px; }
+
+.epx-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(18,33,61,0.25);
+  background: transparent;
+  color: #12213D;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+}
+.epx-chip.active { background: #12213D; color: #F3EFE4; border-color: #12213D; }
+
+.epx-gatenav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 20px 0; }
+.epx-gate-btn {
+  background: #12213D; color: #F3EFE4;
+  border: 1px solid rgba(243,239,228,0.12);
+  border-radius: 14px; padding: 12px 6px; text-align: center; cursor: pointer;
+}
+.epx-gate-btn.active { background: #E8A33D; color: #12213D; border-color: #E8A33D; }
+.epx-gate-letter { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700; display: block; }
+.epx-gate-label { font-size: 10.5px; margin-top: 3px; display: block; }
+
+.epx-card { background: #F3EFE4; color: #12213D; border-radius: 16px; padding: 22px; }
+
+.epx-btn {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+  border-radius: 10px; padding: 10px 18px; cursor: pointer; border: none; font-size: 14px;
+}
+.epx-btn-primary { background: #12213D; color: #F3EFE4; }
+.epx-btn-secondary { background: transparent; color: #12213D; border: 1px solid rgba(18,33,61,0.3); }
+.epx-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.epx-tabbar { display: flex; gap: 8px; margin-bottom: 18px; }
+
+.epx-flashcard {
+  margin-top: 12px; min-height: 150px;
+  border: 1px solid rgba(18,33,61,0.15); border-radius: 14px; padding: 22px;
+  cursor: pointer; display: flex; flex-direction: column; justify-content: center;
+}
+
+.epx-choice {
+  display: block; width: 100%; text-align: left;
+  padding: 12px 16px; margin-bottom: 8px; border-radius: 10px;
+  border: 1px solid rgba(18,33,61,0.2);
+  background: #fff; cursor: pointer; font-size: 14px; color: #12213D;
+}
+.epx-choice.correct { background: #2F6E68; border-color: #2F6E68; color: #fff; }
+.epx-choice.incorrect { background: #C1553F; border-color: #C1553F; color: #fff; }
+.epx-choice.dim { opacity: 0.5; }
+
+.epx-passage-btn {
+  display: block; width: 100%; text-align: left; padding: 16px; margin-bottom: 10px;
+  border-radius: 12px; border: 1px solid rgba(18,33,61,0.15); background: #fff; cursor: pointer;
+}
+
+.epx-progress-track { height: 8px; background: rgba(18,33,61,0.12); border-radius: 999px; overflow: hidden; }
+.epx-progress-fill { height: 100%; background: #2F6E68; }
+
+.epx-barcode { display: flex; align-items: flex-end; gap: 2px; height: 28px; }
+.epx-bar { background: #12213D; opacity: 0.7; }
+
+/* Instructor-style explanation panel */
+.epx-explain {
+  margin-top: 12px; margin-bottom: 16px;
+  border-left: 3px solid rgba(18,33,61,0.15);
+  padding: 4px 0 4px 14px;
+  background: rgba(18,33,61,0.03);
+  border-radius: 0 8px 8px 0;
+  padding-top: 12px; padding-bottom: 12px; padding-right: 10px;
+}
+.epx-explain-row { font-size: 13.5px; line-height: 1.75; margin-bottom: 10px; }
+.epx-explain-row:last-child { margin-bottom: 0; }
+.epx-explain-tag {
+  display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+  font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 5px; margin-right: 6px; vertical-align: 2px;
+  white-space: nowrap;
+}
+.epx-explain-tag.correct { background: rgba(47,110,104,0.16); color: #2F6E68; }
+.epx-explain-tag.wrong { background: rgba(193,85,63,0.16); color: #C1553F; }
+.epx-explain-tag.tip { background: rgba(232,163,61,0.22); color: #9C6423; }
+.epx-explain-tag.example { background: rgba(18,33,61,0.08); color: #5B5F66; }
+</style>
+</head>
+<body>
+<div class="epx-root"><div id="app" class="epx-wrap"></div></div>
+
+<script>
+/* ------------------------------------------------------------------ */
+/* Data                                                                 */
+/* ------------------------------------------------------------------ */
+
+var VOCAB = [
+  { id:'v1', level:'B2', topic:'Business', word:'corroborate', pos:'v.', ja:'裏付ける', example:"The witness's statement helped corroborate the initial findings.", exampleJa:'証人の証言は当初の調査結果を裏付けるのに役立った。',
+    note:'「他の証拠によって裏付ける」という意味の、ややフォーマルな動詞です。corroborate a claim / corroborate evidence のように使われ、日常会話よりもレポートや法廷、報道の文脈でよく登場します。confirm（単に確認する）よりも「独立した別の情報源が一致することを示す」というニュアンスが強い点がポイントです。' },
+  { id:'v2', level:'B2', topic:'Business', word:'undermine', pos:'v.', ja:'弱体化させる、損なう', example:'Constant criticism can undermine team morale.', exampleJa:'絶え間ない批判はチームの士気を損なう可能性がある。',
+    note:'「徐々に、間接的に弱める」という意味で、目に見えない形で信頼や権威、士気などを損なうときに使います。undermine confidence / undermine authority のようにセットで覚えると便利です。物理的に壊す destroy とは違い、内部から蝕むイメージです。' },
+  { id:'v3', level:'B2', topic:'General', word:'plausible', pos:'adj.', ja:'もっともらしい', example:"Her explanation for the delay sounded plausible.", exampleJa:'遅延に関する彼女の説明はもっともらしく聞こえた。',
+    note:'「一見もっともらしいが、真偽は定かでない」という含みを持つ形容詞です。a plausible explanation は「筋は通っているが本当かどうかはわからない説明」というニュアンスがあり、単に「正しい」と言いたいときの correct や true とは使い分けが必要です。' },
+  { id:'v4', level:'B2', topic:'Business', word:'discretion', pos:'n.', ja:'裁量', example:'The manager has full discretion over the budget allocation.', exampleJa:'マネージャーは予算配分について全面的な裁量権を持っている。',
+    note:'「（個人の判断による）裁量」という意味の名詞で、at the manager\'s discretion（マネージャーの裁量で）のような形でよく使われます。「思慮深さ、口の堅さ」という意味もあり、use discretion（慎重に振る舞う）という使い方も覚えておくと便利です。' },
+  { id:'v5', level:'B2', topic:'Business', word:'leverage', pos:'n./v.', ja:'てこの作用、活用する', example:'The company used its market position to leverage better terms.', exampleJa:'その会社は市場での地位を活用してより良い条件を引き出した。',
+    note:'元々は「てこの作用」を意味し、そこから「（自分の持つ強みを）最大限に活用する」という比喩的な意味で使われます。leverage a relationship / leverage data のように目的語を伴う動詞として使われることが多く、ビジネス英語で非常に頻出です。' },
+  { id:'v6', level:'B2', topic:'Business', word:'contingency', pos:'n.', ja:'不測の事態', example:'We need a contingency plan in case the shipment is delayed.', exampleJa:'出荷が遅れた場合に備えて不測の事態への対応計画が必要だ。',
+    note:'「不測の事態」「万一の場合」を意味し、常に plan とセットで a contingency plan（緊急時対応計画）という形で使われることがほとんどです。単独で使うより、このコロケーションごと覚えるのが効率的です。' },
+  { id:'v7', level:'B2', topic:'Business', word:'streamline', pos:'v.', ja:'効率化する', example:'The new software helped streamline the approval process.', exampleJa:'新しいソフトウェアは承認プロセスの効率化に役立った。',
+    note:'「（プロセスなどを）無駄なく効率化する」という意味の動詞です。streamline a process / streamline operations のように、複雑な手続きをシンプルにするというニュアンスがあり、simplify よりもビジネス・業務改善の文脈でよく使われます。' },
+  { id:'v8', level:'B2', topic:'General', word:'resilient', pos:'adj.', ja:'回復力のある', example:'The economy proved resilient despite the downturn.', exampleJa:'経済は景気後退にもかかわらず回復力を示した。',
+    note:'「困難や逆境からすぐに立ち直る力がある」という意味の形容詞で、経済・組織・個人のメンタルなど幅広い主語に使えます。名詞形 resilience（回復力、レジリエンス）も合わせて覚えておくと表現の幅が広がります。' },
+  { id:'v9', level:'B2', topic:'General', word:'subsequent', pos:'adj.', ja:'その後の', example:'The subsequent meeting addressed the remaining issues.', exampleJa:'その後の会議で残りの課題が話し合われた。',
+    note:'「その後に続く」という意味で、later よりもフォーマルでレポートや論文でよく使われます。subsequent to（〜の後に）という前置詞的な使い方もあるので、まずは the subsequent meeting（その後の会議）のように名詞を修飾する形を押さえましょう。' },
+  { id:'v10', level:'B2', topic:'Business', word:'viable', pos:'adj.', ja:'実行可能な', example:'Is remote work a viable option for this role?', exampleJa:'この職務においてリモートワークは実行可能な選択肢だろうか。',
+    note:'「実行可能な、成り立つ」という意味の形容詞で、a viable option / a viable business model のように「理論上ではなく実際にうまくいく」というニュアンスを持ちます。possible（可能性がある）よりも実現性の高さを強調したいときに使われます。' },
+
+  { id:'v11', level:'C1', topic:'General', word:'ubiquitous', pos:'adj.', ja:'至る所にある', example:'Smartphones have become ubiquitous in modern workplaces.', exampleJa:'スマートフォンは現代の職場で至る所に見られるようになった。',
+    note:'「至る所にある、遍在する」という、ややアカデミックな響きを持つ形容詞です。everywhere よりも書き言葉的で、smartphones have become ubiquitous のように「急速に広まって当たり前の存在になった」という文脈でよく使われます。' },
+  { id:'v12', level:'C1', topic:'General', word:'discern', pos:'v.', ja:'見分ける', example:'It can be difficult to discern the true motive behind the proposal.', exampleJa:'その提案の真の動機を見分けるのは難しいことがある。',
+    note:'「（注意深く観察して）見分ける、識別する」という意味の動詞で、see や notice よりも「一見わかりにくいものを見抜く」という知的な判断のニュアンスが強い語です。discern a pattern / discern the truth のように使われます。' },
+  { id:'v13', level:'C1', topic:'Business', word:'pragmatic', pos:'adj.', ja:'実用的な', example:'The team took a pragmatic approach to solving the budget shortfall.', exampleJa:'チームは予算不足を解決するために実用的なアプローチを取った。',
+    note:'「理論よりも実際の結果を重視する、実用的な」という意味の形容詞です。idealistic（理想主義的な）の対義語として使われることが多く、a pragmatic approach（現実的なアプローチ）というコロケーションで頻出します。' },
+  { id:'v14', level:'C1', topic:'Business', word:'inherent', pos:'adj.', ja:'固有の', example:'There are inherent risks in expanding into a new market.', exampleJa:'新しい市場への進出には固有のリスクが伴う。',
+    note:'「（切り離せないほど）本来備わっている」という意味の形容詞で、inherent risk / inherent value のように、後から付け加えられたものではなく「元々そのものに内在する」性質を表すときに使います。' },
+  { id:'v15', level:'C1', topic:'Legal', word:'circumvent', pos:'v.', ja:'回避する、抜け道を使う', example:'The clause was designed to prevent parties from circumventing the agreement.', exampleJa:'その条項は当事者が合意を回避するのを防ぐために設けられた。',
+    note:'「（規則やルールを）巧妙に回避する」という意味の動詞で、avoid よりもネガティブなニュアンス（抜け道を使う、ずる賢く回避する）を含みます。circumvent a rule / circumvent regulations のように、規則や制限を対象に使われることがほとんどです。' },
+  { id:'v16', level:'C1', topic:'Academic', word:'paradigm', pos:'n.', ja:'パラダイム、枠組み', example:'The shift to remote work represented a paradigm change in office culture.', exampleJa:'リモートワークへの移行はオフィス文化におけるパラダイムの変化を示した。',
+    note:'「ものの見方の枠組み、模範となる型」という意味の学術的な名詞です。単独で使うより a paradigm shift（パラダイムシフト、発想の大転換）という形で使われることが非常に多いので、このフレーズごと覚えると実践的です。' },
+  { id:'v17', level:'C1', topic:'Academic', word:'juxtapose', pos:'v.', ja:'並置する', example:"The report juxtaposes last year's figures with this year's projections.", exampleJa:'その報告書は昨年の数値と今年の予測を並置している。',
+    note:'「（比較や対比のために）並べて置く」という意味の動詞で、juxtapose A with B（AとBを並置する）という形でよく使われます。似た語の compare（比較する）よりも「意図的に対照的なものを並べて見せる」という視覚的なニュアンスが強い語です。' },
+  { id:'v18', level:'C1', topic:'General', word:'tenuous', pos:'adj.', ja:'希薄な、根拠が薄い', example:'The connection between the two events remains tenuous at best.', exampleJa:'2つの出来事の関連性は良くても希薄なままだ。',
+    note:'「（証拠や関連性が）薄弱な、根拠に乏しい」という意味の形容詞です。a tenuous connection / a tenuous argument のように、「一見つながっているように見えるが実は弱い」ものを批判的に表現する際によく使われます。' },
+  { id:'v19', level:'C1', topic:'General', word:'proliferate', pos:'v.', ja:'急増する', example:'Online scams have proliferated in recent years.', exampleJa:'オンライン詐欺は近年急増している。',
+    note:'「（急速に）増殖する、急増する」という意味の動詞で、increase よりも「制御が難しいほど急速に、かつ広範囲に広がる」というニュアンスを持ちます。scams have proliferated（詐欺が急増した）のようにネガティブな文脈で使われることが多い語です。' },
+  { id:'v20', level:'C1', topic:'General', word:'inadvertently', pos:'adv.', ja:'不注意に、うっかり', example:'The email was inadvertently sent to the wrong department.', exampleJa:'そのメールは誤って別の部署に送られてしまった。',
+    note:'「不注意で、意図せずに」という意味の副詞で、accidentally と似ていますが、より「うっかりミスによって」というニュアンスが強く、フォーマルな報告書や謝罪の文脈でよく使われます。' },
+
+  { id:'v21', level:'C2', topic:'General', word:'exacerbate', pos:'v.', ja:'悪化させる', example:'Delays in the supply chain exacerbated the shortage.', exampleJa:'サプライチェーンの遅延が不足をさらに悪化させた。',
+    note:'「（すでに悪い状況を）さらに悪化させる」という意味の動詞です。worsen とほぼ同義ですが、exacerbate はよりフォーマルで、exacerbate a problem / exacerbate tensions のように深刻な事態に対して使われることが多い語です。' },
+  { id:'v22', level:'C2', topic:'General', word:'equivocal', pos:'adj.', ja:'あいまいな、二義的な', example:'His response to the accusation was deliberately equivocal.', exampleJa:'その告発に対する彼の返答は意図的にあいまいだった。',
+    note:'「意図的にあいまいにされた、二通りに解釈できる」という意味の形容詞です。単に不明瞭という ambiguous と似ていますが、equivocal は「はっきり答えるのを避けている」という、やや批判的なニュアンスを含むことが多い点に注意しましょう。' },
+  { id:'v23', level:'C2', topic:'Business', word:'ostensibly', pos:'adv.', ja:'表向きは', example:'The meeting was ostensibly about budgeting, but really about restructuring.', exampleJa:'その会議は表向きは予算についてだったが、実際は組織再編についてだった。',
+    note:'「表向きは、見せかけ上は」という意味の副詞で、実際の理由や目的とは違う建前を述べる際に使われます。ostensibly ... but actually ... のような対比構造とセットで使われることが非常に多い語です。' },
+  { id:'v24', level:'C2', topic:'Legal', word:'vindicate', pos:'v.', ja:'正当性を証明する', example:"The audit results ultimately vindicated her decision.", exampleJa:'監査結果は最終的に彼女の判断の正しさを証明した。',
+    note:'「（後になって）正しかったことを証明する」という意味の動詞です。批判や疑いを受けていた人・判断が、結果的に正しかったと証明されるという文脈で使われ、prove correct よりも「名誉が回復される」というニュアンスを含みます。' },
+  { id:'v25', level:'C2', topic:'General', word:'surreptitiously', pos:'adv.', ja:'こっそりと', example:'He surreptitiously copied the files before resigning.', exampleJa:'彼は退職前にこっそりファイルをコピーした。',
+    note:'「人に気づかれないように、こっそりと」という意味の副詞で、secretly よりもフォーマルかつ「意図的に隠れて行動する」ニュアンスが強い語です。しばしば好ましくない、疑わしい行動を描写する際に使われます。' },
+  { id:'v26', level:'C2', topic:'Business', word:'perfunctory', pos:'adj.', ja:'おざなりな', example:'The review was little more than a perfunctory glance at the numbers.', exampleJa:'その見直しは数字をおざなりに眺めた程度に過ぎなかった。',
+    note:'「義務的に、心を込めずおざなりに行われる」という意味の形容詞です。a perfunctory review / a perfunctory apology のように、「形式だけは整っているが誠意や熱意が感じられない」行為を批判的に表現する際に使われます。' },
+  { id:'v27', level:'C2', topic:'Academic', word:'cogent', pos:'adj.', ja:'説得力のある', example:'She presented a cogent argument for restructuring the department.', exampleJa:'彼女は部門再編について説得力のある論拠を示した。',
+    note:'「（議論などが）説得力があり、筋が通っている」という意味の形容詞です。persuasive と似ていますが、cogent は特に「論理構成がしっかりしていて反論しにくい」というニュアンスが強く、学術的・法的な議論の文脈でよく使われます。' },
+  { id:'v28', level:'C2', topic:'General', word:'anachronistic', pos:'adj.', ja:'時代錯誤の', example:"Some of the company's policies now seem anachronistic.", exampleJa:'会社の一部の方針は今や時代遅れに見える。',
+    note:'「時代錯誤の、時代にそぐわない」という意味の形容詞で、古い制度や慣習が現代の価値観に合わなくなっている状況を指して使われます。outdated よりも「時代の流れから明らかに取り残されている」という皮肉めいたニュアンスを含みます。' },
+  { id:'v29', level:'C2', topic:'Business', word:'profligate', pos:'adj.', ja:'浪費的な', example:"The board criticized the previous management's profligate spending.", exampleJa:'取締役会は前経営陣の浪費的な支出を批判した。',
+    note:'「浪費的な、放漫な」という意味の形容詞で、お金や資源を無責任に使いすぎることを批判的に表現します。wasteful よりもフォーマルで強い非難のニュアンスを持ち、財務・経営の文脈でよく使われます。' },
+  { id:'v30', level:'C2', topic:'Business', word:'inextricably', pos:'adv.', ja:'密接に絡み合って', example:"The two companies' fortunes are now inextricably linked.", exampleJa:'2社の命運は今や密接に絡み合っている。',
+    note:'「（もつれ合っていて）切り離せないほど密接に」という意味の副詞で、ほぼ必ず linked や connected とセットで使われます（inextricably linked / inextricably connected）。このコロケーションごと覚えておくと実践的です。' },
+];
+
+var GRAMMAR = [
+  { id:'g1', level:'B2', sentence:'Not only ___ the deadline, but the team also exceeded expectations.', choices:['did they meet','they met','did meet they','they did meet'], answerIndex:0,
+    explain:{
+      correct:'否定的な意味を持つ副詞句 Not only が文頭に出ると、主節は疑問文と同じ「助動詞＋主語＋動詞」の語順に倒置されます。ここでは一般動詞 meet の過去なので did they meet という形になります。',
+      wrong:'they met は倒置されていない通常の語順なので、Not only が文頭にある文では使えません。did meet they や they did meet は語順自体が誤りです。',
+      tip:'Not only, Never, Rarely, Little などの否定・準否定の副詞（句）が文頭に出ると倒置が起こる、というルールはB2以降の英作文・スピーキングで頻出です。Not only did I ..., but I also ... のペアで覚えておくと便利です。'
+    } },
+  { id:'g2', level:'B2', sentence:'Had we known about the delay earlier, we ___ different arrangements.', choices:['would make','would have made','will make','made'], answerIndex:1,
+    explain:{
+      correct:'文頭の Had we known は if we had known の if 省略による倒置形で、仮定法過去完了（過去の事実と反対の仮定）を表します。帰結節には would have + 過去分詞が対応します。',
+      wrong:'would make や will make は仮定法過去（現在・未来の仮定）や直説法の形なので、過去の出来事についての仮定には合いません。made だけでは助動詞が抜けており文が成立しません。',
+      tip:'if が省略されて倒置が起こるのは had／were／should が文頭に来るときです：Had I known... ／ Were I you... ／ Should you need help...。ビジネス文書でもよく使われる、ややフォーマルな表現です。'
+    } },
+  { id:'g3', level:'B2', sentence:'It was the finance director ___ raised the concern first.', choices:['who','which','whom','whose'], answerIndex:0,
+    explain:{
+      correct:'「It was X who/that ...」は「〜したのはXだった」と特定の人やモノを強調する強調構文（分裂文）です。Xが人（finance director）の場合、who か that を使います。',
+      wrong:'which は物を指す関係代名詞なので人には使えません。whom は目的格（動詞や前置詞の目的語）に使う形で、ここでは主語の位置なので不適切です。whose は所有格なので文意に合いません。',
+      tip:'強調構文は「誰が／何が／いつ／どこで〜したのか」を際立たせたいときに便利です。It was ___ who/that ... の形をセットで覚えておきましょう。'
+    } },
+  { id:'g4', level:'B2', sentence:'The proposal, ___ implications had not been fully considered, was rejected by the board.', choices:['whose','which','that','who'], answerIndex:0,
+    explain:{
+      correct:'whose は「〜の」という所有格を表す関係代名詞で、人だけでなく物（the proposal）にも使えます。ここでは「その提案の影響（implications）」という所有関係を表しています。',
+      wrong:'which や that は主格・目的格の関係代名詞であり、直後に名詞（implications）を伴う所有の意味は表せません。who は人にしか使えません。',
+      tip:'whose は「人にしか使えない」と誤解されがちですが、物にも問題なく使えます。the company whose profits increased（利益が増加した会社）のような形も頻出です。'
+    } },
+  { id:'g5', level:'B2', sentence:'Rarely ___ such a comprehensive review been conducted in such a short time.', choices:['has','have','had','was'], answerIndex:0,
+    explain:{
+      correct:'Rarely のような否定的頻度を表す副詞が文頭に出ると倒置が起こります。主語 such a comprehensive review は単数扱いなので、現在完了の受動態 has been conducted に対応する has が正解です。',
+      wrong:'have は複数主語用なので単数の review には合いません。had は過去完了で時制が合わず、was だけでは現在完了の has been という形が崩れてしまいます。',
+      tip:'Rarely, Seldom, Never, Not until などが文頭に来る倒置構文では、まず文全体から時制と態（受動／能動）を判断し、それに合う助動詞を選ぶのがコツです。'
+    } },
+  { id:'g6', level:'C1', sentence:'___ the economic downturn, the company managed to increase its profits.', choices:['Despite of','In spite','Notwithstanding','Because'], answerIndex:2,
+    explain:{
+      correct:'notwithstanding は「〜にもかかわらず」を意味するフォーマルな前置詞で、直後に名詞（the economic downturn）を続けます。契約書やビジネス文書でよく使われます。',
+      wrong:'despite of は誤用（despite または in spite of が正しい形）です。in spite は of が抜けており単独では機能しません。because は「〜なので」という理由を表すため、逆接の文意に合いません。',
+      tip:'「〜にもかかわらず」を表す前置詞は despite／in spite of／notwithstanding の3つ。notwithstanding は最もフォーマルで、契約書や公式文書で好まれる語彙です。'
+    } },
+  { id:'g7', level:'C1', sentence:'The board insisted that the report ___ revised before submission.', choices:['is','was','be','will be'], answerIndex:2,
+    explain:{
+      correct:'insist that ... の that節が「〜すべきだと主張する」という要求・提案の意味を持つ場合、動詞は原形（仮定法現在）を使います。ここでは受動態の原形 be revised が正解です。',
+      wrong:'is／was／will be はいずれも直説法（事実を述べる形）であり、要求・提案を表す仮定法現在の文脈には使えません。',
+      tip:'insist, suggest, recommend, demand, require などの「要求・提案」動詞に続く that節では、主語や時制に関係なく動詞は原形になります。B2以降で頻出の重要ルールです。'
+    } },
+  { id:'g8', level:'C1', sentence:'___ had the merger been announced than the stock price surged.', choices:['No sooner','Sooner','As soon','Hardly'], answerIndex:0,
+    explain:{
+      correct:'No sooner ... than ... は「〜するとすぐに…した」という意味の構文で、No sooner が文頭に出ると倒置（had＋主語＋過去分詞）が起こります。',
+      wrong:'Sooner や As soon だけでは than と正しく呼応しません（as soon as が正しい形）。Hardly も倒置は起こりますが、この場合は Hardly ... when/before の組み合わせが必要で than とは結びつきません。',
+      tip:'No sooner ... than ... と Hardly/Scarcely ... when ... はセットで暗記しておくと、リーディングでもスピーキングでも役立ちます。'
+    } },
+  { id:'g9', level:'C1', sentence:'She would rather her colleagues ___ informed before the announcement.', choices:['are','were','be','had been'], answerIndex:1,
+    explain:{
+      correct:'would rather＋主語＋過去形は「（他人に）〜してほしい」という現在・未来についての希望を表す仮定法過去です。ここでは受動態の過去形 were informed が正解です。',
+      wrong:'are は直説法（事実）なので願望のニュアンスが出ません。be は動詞の原形で、would rather の後に「主語＋動詞」が続く場合は原形ではなく過去形が必要です。had been は仮定法過去完了で、過去についての願望になってしまい文意（before the announcement）に合いません。',
+      tip:'would rather＋主語＋過去形（他者への現在の希望）と、would rather＋動詞原形（自分の希望）は形が違うので要注意です：I would rather stay. ／ I would rather you stayed.'
+    } },
+  { id:'g10', level:'C1', sentence:'Were the negotiations to collapse, both parties ___ significant losses.', choices:['would face','will face','faced','face'], answerIndex:0,
+    explain:{
+      correct:'Were ... to ... は if ... were to ... の倒置形で、「（可能性は低いが）もし〜だとしたら」という仮定法未来を表します。帰結節には would＋動詞の原形が対応します。',
+      wrong:'will face は直説法の未来形なので、起こる可能性が低い仮定にはそぐいません。faced や face も仮定法未来の帰結節としては形が合いません。',
+      tip:'were ... to 不定詞は、まだ起きていない・起こる可能性が低い未来の出来事を仮定するときに使われる、ややフォーマルな表現です。ビジネスのリスクシナリオの説明でよく登場します。'
+    } },
+  { id:'g11', level:'C2', sentence:'So thorough ___ the investigation that no stone was left unturned.', choices:['was','is','had been','were'], answerIndex:0,
+    explain:{
+      correct:'So＋形容詞が文頭に出ると倒置が起こり、be動詞＋主語の語順になります。主語 the investigation は単数、時制は過去なので was が正解です。',
+      wrong:'is は時制が現在で文脈（過去の調査）に合いません。had been は時制が過去完了で不要に複雑です。were は主語が単数なので不一致です。',
+      tip:'So＋形容詞＋be動詞＋主語＋that ... は「非常に〜なので…」という結果を強調する倒置構文です。通常語順の The investigation was so thorough that ... と意味は同じですが、倒置版はよりフォーマルで強調的です。'
+    } },
+  { id:'g12', level:'C2', sentence:'Little ___ that the decision would have such far-reaching consequences.', choices:['did she realize','she realized','she did realize','realized she'], answerIndex:0,
+    explain:{
+      correct:'否定的な意味を持つ Little（ほとんど〜ない）が文頭に出ると倒置が起こり、did＋主語＋動詞の原形の語順になります。',
+      wrong:'she realized は倒置されていない通常語順、she did realize も語順が崩れています。realized she のような語順は英語には存在しません。',
+      tip:'Little did I know that ...（〜だとは知る由もなかった）は、後から振り返って「まさかそうなるとは思わなかった」というニュアンスを出す、ナレーションでよく使われる定型表現です。'
+    } },
+  { id:'g13', level:'C2', sentence:'Such was the scale of the fraud ___ regulators had to overhaul the entire system.', choices:['that','which','so','as'], answerIndex:0,
+    explain:{
+      correct:'Such was＋主語＋that ... は「主語の程度が非常に〜だったので…」という結果を表す倒置構文で、that が結果節を導きます。',
+      wrong:'which や as は結果を導く接続詞として機能しません。so は形容詞と組み合わせる場合（so＋形容詞＋that）が一般的で、Such was の後には使いません。',
+      tip:'Such was the scale/impact/extent of ... that ... は、ニュース記事やレポートで規模や深刻さを強調する際によく使われる高度な構文です。'
+    } },
+  { id:'g14', level:'C2', sentence:'Only after the audit was completed ___ the extent of the discrepancy become clear.', choices:['did','had','was','would'], answerIndex:0,
+    explain:{
+      correct:'Only after ... のような限定を表す副詞句が文頭に出ると、主節は疑問文と同じ倒置語順になります。ここでは一般動詞 become に対応する助動詞なので did が正解です。',
+      wrong:'had は完了形用の助動詞で一般動詞 become の単純な倒置には合いません。was や would も時制・態が文全体と一致しません。',
+      tip:'Only after／Only when／Only by などの「〜して初めて」という限定表現が文頭にあるときも倒置が起こる、という点は Not only や Rarely と同じグループとして整理しておくと覚えやすいです。'
+    } },
+  { id:'g15', level:'C2', sentence:'Were it not for the last-minute intervention, the deal ___ collapsed entirely.', choices:['would have','will have','had','would'], answerIndex:0,
+    explain:{
+      correct:'Were it not for ~ は If it were not for ~（〜がなければ）の倒置形です。文脈上、すでに起きた過去の結果について述べているため、帰結節は would have＋過去分詞（collapsed）となります。',
+      wrong:'will have は未来完了の直説法なので仮定のニュアンスが出ません。had だけでは助動詞 would が抜けており不完全です。would だけでは過去分詞に続く have が抜けています。',
+      tip:'Were it not for ~, ... would have＋過去分詞は「実際にはこうだったが、もし〜がなければ結果は違っていただろう」という、事実に反する過去を語る際の非常にフォーマルな表現です。'
+    } },
+];
+
+var READING = [
+  {
+    id:'r1', level:'B2', title:'Article: Supply Chain Diversification',
+    text: 'In response to recent disruptions, many multinational corporations have begun diversifying their supply chains rather than relying on a single manufacturing hub. While this strategy can increase costs in the short term, it reduces exposure to regional shocks such as natural disasters, trade disputes, or political instability. Critics argue that diversification alone is insufficient without corresponding investment in logistics infrastructure and supplier relationship management. Nonetheless, most industry analysts agree that the shift away from single-source dependency is likely to continue for the foreseeable future.',
+    questions: [
+      { q:'Why are corporations diversifying their supply chains?', choices:['To reduce costs immediately','To reduce exposure to regional shocks','To increase reliance on a single hub','To comply with new regulations'], answerIndex:1,
+        explain:{ correct:"本文冒頭に 'it reduces exposure to regional shocks' と明記されており、目的は地域的リスクへの露出を減らすことです。",
+          wrong:"'sold'（売却）や'too small'（狭すぎる）に相当する記述は本文にありません。'コスト削減'は逆に短期的にはコストが増えると書かれており、目的としては不適切です。",
+          tip:"'for maintenance' のように前置詞 for が理由・目的を示すパターンは頻出です。for＋名詞で「〜のために」と目的を素早く読み取る練習をしておくと得点につながります。" } },
+      { q:'Where should employees park during the closure?', choices:['The public lot across the street','The temporary area behind the building','On the street','At a nearby hotel'], answerIndex:1,
+        explain:{ correct:"'employees are asked to use the temporary parking area behind the building' と明記されています。",
+          wrong:"'across the street'（通りの向かい）の駐車場は visitors（来訪者）向けであり、employees向けではありません。設問の主語（誰の話か）を取り違えないよう注意しましょう。",
+          tip:"社員向け（employees）と来訪者向け（visitors）で案内が分かれている文書は、「誰に向けた情報か」を意識しながら読むのがポイントです。" } },
+      { q:'How long will the garage be closed?', choices:['One week','Two weeks','One month','It is not stated'], answerIndex:1,
+        explain:{ correct:"'closed for maintenance for two weeks' と明記されています。",
+          wrong:"'one week' や 'one month' は本文の数値と異なります。'It is not stated'（記載なし）も誤りで、実際には明確に two weeks と書かれています。",
+          tip:"リーディングでは数字・期間・日付を問う設問が頻出です。本文中の数字表現は必ずマークしながら読む習慣をつけましょう。" } },
+    ],
+  },
+  {
+    id:'r2', level:'C1', title:'Article: The Limits of Rational Decision-Making',
+    text: 'Traditional economic models assume that individuals make decisions by rationally weighing costs and benefits. However, behavioral economics has demonstrated that cognitive biases frequently distort this process. Anchoring, for instance, causes people to rely too heavily on the first piece of information encountered, while loss aversion leads individuals to weigh potential losses more heavily than equivalent gains. These findings have significant implications for policy design, as interventions that account for predictable irrationality often prove more effective than those grounded purely in classical rational-choice theory.',
+    questions: [
+      { q:'According to the passage, what does behavioral economics challenge?', choices:['The existence of cognitive biases','The assumption of purely rational decision-making','The value of policy design','The concept of loss aversion'], answerIndex:1,
+        explain:{ correct:"本文は 'Traditional economic models assume that individuals make decisions by rationally weighing costs and benefits' という前提に対して、行動経済学が異を唱えている構図です。",
+          wrong:"認知バイアスの存在そのものや loss aversion の概念は行動経済学が示した知見であり、'挑戦している対象'ではありません。policy designの価値も本文の論点とはずれています。",
+          tip:"'However, X has demonstrated that ...' のように However で前段の前提を覆す展開は、アカデミックな文章の典型パターンです。However の前後で立場が入れ替わることを意識しましょう。" } },
+      { q:'What is "anchoring" as described in the passage?', choices:['Overvaluing potential losses','Relying too heavily on the first information received','Ignoring all available information','A type of policy intervention'], answerIndex:1,
+        explain:{ correct:"'Anchoring ... causes people to rely too heavily on the first piece of information encountered' と明記されています。",
+          wrong:"'Overvaluing potential losses' は次の文で説明されている loss aversion の定義です。混同しないよう注意しましょう。'Ignoring all available information' や政策介入の一種という説明は本文にありません。",
+          tip:"本文で2つの認知バイアス（anchoring と loss aversion）が並べて説明される場合、どちらの定義がどちらに対応するか、丁寧に線を引きながら読みましょう。" } },
+      { q:'What does the passage suggest about effective policy interventions?', choices:['They should ignore cognitive biases','They often work better when they account for predictable irrationality','They should rely purely on classical theory','They are less effective than rational-choice models'], answerIndex:1,
+        explain:{ correct:"'interventions that account for predictable irrationality often prove more effective than those grounded purely in classical rational-choice theory' と明記されています。",
+          wrong:"'ignore cognitive biases' や 'rely purely on classical theory' は本文の主張と正反対です。'less effective than rational-choice models' も本文の結論と逆になっています。",
+          tip:"'X than Y' の比較構文が出てきたら、どちらが優れていると述べられているのかを必ず確認しましょう。比較対象を取り違えると正反対の選択肢を選んでしまいます。" } },
+    ],
+  },
+  {
+    id:'r3', level:'C2', title:'Essay: Accountability in Complex Organizations',
+    text: 'As organizations grow in scale and complexity, the diffusion of responsibility across multiple layers of decision-making can render conventional notions of accountability increasingly untenable. When outcomes emerge from the interaction of numerous actors operating within loosely coupled systems, attributing culpability to any single individual or unit becomes an exercise fraught with ambiguity. Some scholars have argued that this diffusion is not merely an incidental byproduct of organizational growth but is, in certain contexts, actively cultivated as a mechanism of institutional self-protection. Whether this constitutes a genuine structural inevitability or a convenient rationalization for the erosion of oversight remains a matter of considerable scholarly contention.',
+    questions: [
+      { q:'What does the passage suggest about accountability in large organizations?', choices:['It becomes easier to assign to individuals','It can become increasingly difficult to attribute due to diffusion of responsibility','It is always clearly defined by policy','It has no relation to organizational size'], answerIndex:1,
+        explain:{ correct:"'the diffusion of responsibility ... can render conventional notions of accountability increasingly untenable' とあり、組織の複雑化に伴って説明責任の所在があいまいになることが述べられています。",
+          wrong:"'easier to assign to individuals' は本文と正反対です。'always clearly defined by policy' や 'no relation to organizational size' も本文の主張（組織規模と説明責任の所在は密接に関係する）と矛盾します。",
+          tip:"抽象度の高いアカデミックな英文では、まず主語（ここでは the diffusion of responsibility）と、それがもたらす結果（render ... untenable）の関係を骨格として捉えると読みやすくなります。" } },
+      { q:'According to some scholars mentioned in the passage, why might diffusion of responsibility occur?', choices:['Purely by accident with no organizational cause','As a deliberate mechanism of institutional self-protection','Because of insufficient staffing','Due to a lack of scholarly interest'], answerIndex:1,
+        explain:{ correct:"'actively cultivated as a mechanism of institutional self-protection' とあり、一部の学者は責任の分散が意図的に作られていると論じています。",
+          wrong:"'Purely by accident'は 'not merely an incidental byproduct'（単なる偶発的な副産物ではない）という記述と矛盾します。人員不足や学術的関心の欠如についての言及は本文にありません。",
+          tip:"'not merely A but B' の構文は「Aというより、むしろB」という強い対比を示します。not merely の後に来る内容（偶発的）ではなく、but の後（意図的）が筆者の伝えたいポイントです。" } },
+      { q:'The word "untenable" most nearly means:', choices:['easily defended','unable to be maintained or justified','highly effective','legally required'], answerIndex:1,
+        explain:{ correct:"untenable は「（立場・主張などが）維持・正当化できない」という意味で、unable to be maintained or justified が最も近い意味です。",
+          wrong:"'easily defended'（容易に擁護できる）は反対の意味です。'highly effective' や 'legally required' は文脈上関連しそうに見えますが、語義とは異なります。",
+          tip:"tenable（弁護・維持可能な）に否定の接頭辞 un- がついた形だと分解すると意味を推測しやすくなります。tenable/untenable はディベートや論説文で頻出の対語です。" } },
+    ],
+  },
+];
+
+var DEFAULT_PROGRESS = {
+  level: 'ALL', vocabKnownIds: [], vocabQuizAttempts: [], grammarAttempts: [], readingAttempts: [], streak: 0, lastStudyDate: null,
+};
+
+/* ------------------------------------------------------------------ */
+/* State & storage                                                      */
+/* ------------------------------------------------------------------ */
+
+var STORAGE_KEY = 'epx-b2c2-progress-v2';
+
+function defaultProgress() {
+  return { level:'ALL', vocabKnownIds:[], vocabQuizAttempts:[], grammarAttempts:[], readingAttempts:[], streak:0, lastStudyDate:null };
+}
+function loadProgress() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return Object.assign(defaultProgress(), JSON.parse(raw));
+  } catch (e) { /* no saved progress yet, or storage unavailable */ }
+  return defaultProgress();
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S.progress)); }
+  catch (e) { console.error('Failed to save progress', e); }
+}
+function todayStr() { return new Date().toISOString().slice(0,10); }
+
+function recordActivity(partial) {
+  var today = todayStr();
+  var streak = S.progress.streak;
+  if (S.progress.lastStudyDate !== today) {
+    var y = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+    streak = (S.progress.lastStudyDate === y) ? S.progress.streak + 1 : 1;
+  }
+  Object.assign(S.progress, partial, { streak: streak, lastStudyDate: today });
+  saveProgress();
+}
+
+var S = {
+  tab: 'vocab',
+  progress: loadProgress(),
+  vocab: { mode:'flashcard', index:0, flipped:false, quiz:null, qIndex:0, selected:null, score:0, finished:false },
+  grammar: { pool:null, qIndex:0, selected:null, answers:[], finished:false },
+  reading: { selectedId:null, answers:{} },
+};
+
+function setLevel(level) {
+  S.progress.level = level;
+  saveProgress();
+  S.vocab = { mode:'flashcard', index:0, flipped:false, quiz:null, qIndex:0, selected:null, score:0, finished:false };
+  S.grammar = { pool:null, qIndex:0, selected:null, answers:[], finished:false };
+  render();
+}
+
+/* ------------------------------------------------------------------ */
+/* Helpers                                                              */
+/* ------------------------------------------------------------------ */
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function buildVocabQuiz(pool, count) {
+  var items = shuffle(pool).slice(0, count);
+  return items.map(function(item){
+    var distractors = shuffle(pool.filter(function(v){ return v.id !== item.id; })).slice(0,3);
+    var choices = shuffle([item].concat(distractors));
+    return {
+      id: item.id, promptJa: item.ja,
+      choices: choices.map(function(c){ return { id:c.id, word:c.word }; }),
+      answerId: item.id,
+    };
+  });
+}
+function vocabPool() {
+  var level = S.progress.level;
+  return VOCAB.filter(function(v){ return level==='ALL' || v.level===level; });
+}
+function grammarPool() {
+  if (!S.grammar.pool) {
+    var level = S.progress.level;
+    S.grammar.pool = shuffle(GRAMMAR.filter(function(g){ return level==='ALL' || g.level===level; }));
+  }
+  return S.grammar.pool;
+}
+function getVocabById(id) {
+  for (var i=0;i<VOCAB.length;i++) if (VOCAB[i].id===id) return VOCAB[i];
+  return null;
+}
+function computeReadiness() {
+  var p = S.progress;
+  var vocabPct = VOCAB.length ? (p.vocabKnownIds.length / VOCAB.length) * 100 : 0;
+  var gAtt = p.grammarAttempts.slice(-3);
+  var grammarPct = gAtt.length ? gAtt.reduce(function(s,a){return s+a.score/a.total;},0) / gAtt.length * 100 : null;
+  var rAtt = p.readingAttempts.slice(-3);
+  var readingPct = rAtt.length ? rAtt.reduce(function(s,a){return s+a.score/a.total;},0) / rAtt.length * 100 : null;
+  var parts = [vocabPct, grammarPct, readingPct].filter(function(x){ return x!==null && x!==undefined; });
+  if (!parts.length) return 0;
+  return Math.round(parts.reduce(function(a,b){return a+b;},0) / parts.length);
+}
+
+/* Instructor-style explanation panels ------------------------------- */
+
+function renderExplanation(e) {
+  var html = '<div class="epx-explain">';
+  html += '<div class="epx-explain-row"><span class="epx-explain-tag correct">正解の理由</span>' + e.correct + '</div>';
+  if (e.wrong) html += '<div class="epx-explain-row"><span class="epx-explain-tag wrong">他の選択肢</span>' + e.wrong + '</div>';
+  if (e.tip) html += '<div class="epx-explain-row"><span class="epx-explain-tag tip">ワンポイント</span>' + e.tip + '</div>';
+  html += '</div>';
+  return html;
+}
+function renderVocabExplanation(item) {
+  var html = '<div class="epx-explain">';
+  html += '<div class="epx-explain-row"><span class="epx-explain-tag correct">正解</span><strong>' + item.word + '</strong>（' + item.pos + '）— ' + item.ja + '</div>';
+  html += '<div class="epx-explain-row"><span class="epx-explain-tag tip">講師解説</span>' + item.note + '</div>';
+  html += '<div class="epx-explain-row"><span class="epx-explain-tag example">例文</span>' + item.example + '<br><span style="opacity:.65;">' + item.exampleJa + '</span></div>';
+  html += '</div>';
+  return html;
+}
+
+/* ------------------------------------------------------------------ */
+/* View builders                                                        */
+/* ------------------------------------------------------------------ */
+
+function buildTicketHeader() {
+  var gateInfo = {
+    vocab:{letter:'A',label:'VOCABULARY'}, grammar:{letter:'B',label:'GRAMMAR'},
+    reading:{letter:'C',label:'READING'}, progress:{letter:'D',label:'PROGRESS'},
+  }[S.tab];
+  var bars = [3,6,2,5,1,4,6,2,3,5,1,4,2,6,3,1,5,2,4,3];
+  var readiness = computeReadiness();
+  var levels = ['ALL','B2','C1','C2'];
+  var chips = levels.map(function(l){
+    return '<button class="epx-chip ' + (S.progress.level===l?'active':'') + '" data-action="set-level" data-level="' + l + '">' + (l==='ALL'?'全レベル':l) + '</button>';
+  }).join('');
+  var barsHtml = bars.map(function(h){ return '<div class="epx-bar" style="width:2px;height:' + (h*4) + 'px;"></div>'; }).join('');
+  return ''
+    + '<div class="epx-ticket">'
+    + '  <div class="epx-ticket-top">'
+    + '    <div style="display:flex;justify-content:space-between;align-items:flex-start;">'
+    + '      <div>'
+    + '        <div class="epx-eyebrow">ENGLISH BOARDING PASS</div>'
+    + '        <div class="epx-display" style="font-size:22px;font-weight:700;margin-top:4px;">ADVANCED PREP · B2–C2</div>'
+    + '      </div>'
+    + '      <div style="text-align:right;">'
+    + '        <div class="epx-eyebrow">GATE</div>'
+    + '        <div class="epx-mono" style="font-size:22px;font-weight:700;">' + gateInfo.letter + '</div>'
+    + '      </div>'
+    + '    </div>'
+    + '    <div style="display:flex;gap:22px;margin-top:18px;flex-wrap:wrap;">'
+    + '      <div><div class="epx-eyebrow">LEVEL</div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' + chips + '</div></div>'
+    + '      <div><div class="epx-eyebrow">STREAK</div><div class="epx-mono" style="font-size:18px;margin-top:6px;">' + S.progress.streak + '日</div></div>'
+    + '      <div><div class="epx-eyebrow">READINESS</div><div class="epx-mono" style="font-size:18px;margin-top:6px;">' + readiness + '%</div></div>'
+    + '    </div>'
+    + '  </div>'
+    + '  <div class="epx-perf-row"><div class="epx-punch left"></div><div class="epx-punch right"></div></div>'
+    + '  <div class="epx-perf-line"></div>'
+    + '  <div class="epx-ticket-bottom" style="display:flex;justify-content:space-between;align-items:flex-end;">'
+    + '    <div><div class="epx-eyebrow">SECTION</div><div class="epx-display" style="font-weight:700;">' + gateInfo.label + '</div></div>'
+    + '    <div class="epx-barcode">' + barsHtml + '</div>'
+    + '  </div>'
+    + '</div>';
+}
+
+function buildGateNav() {
+  var tabs = [
+    {key:'vocab',letter:'A',label:'語彙'}, {key:'grammar',letter:'B',label:'文法'},
+    {key:'reading',letter:'C',label:'リーディング'}, {key:'progress',letter:'D',label:'進捗'},
+  ];
+  return '<div class="epx-gatenav">' + tabs.map(function(t){
+    return '<button class="epx-gate-btn ' + (S.tab===t.key?'active':'') + '" data-action="set-tab" data-tab="' + t.key + '">'
+      + '<span class="epx-gate-letter">' + t.letter + '</span><span class="epx-gate-label">' + t.label + '</span></button>';
+  }).join('') + '</div>';
+}
+
+function buildVocabTab() {
+  var pool = vocabPool();
+  if (!pool.length) return '<div>該当する単語がありません。</div>';
+  var v = S.vocab;
+  if (v.index > pool.length - 1) v.index = 0;
+  var html = '<div class="epx-tabbar">'
+    + '<button class="epx-btn ' + (v.mode==='flashcard'?'epx-btn-primary':'epx-btn-secondary') + '" data-action="set-vocab-mode" data-mode="flashcard">フラッシュカード</button>'
+    + '<button class="epx-btn ' + (v.mode==='quiz'?'epx-btn-primary':'epx-btn-secondary') + '" data-action="set-vocab-mode" data-mode="quiz">クイズ</button>'
+    + '</div>';
+
+  if (v.mode === 'flashcard') {
+    var current = pool[v.index];
+    var known = S.progress.vocabKnownIds.indexOf(current.id) !== -1;
+    html += '<div class="epx-eyebrow">' + (v.index+1) + ' / ' + pool.length + ' ・ ' + current.level + ' ・ ' + current.topic + '</div>';
+    html += '<div class="epx-flashcard" data-action="flip-card">';
+    if (!v.flipped) {
+      html += '<div><div class="epx-display" style="font-size:28px;font-weight:700;">' + current.word + '</div>'
+        + '<div style="opacity:.6;margin-top:6px;">' + current.pos + '</div>'
+        + '<div style="opacity:.5;font-size:13px;margin-top:16px;">タップして意味を表示</div></div>';
+    } else {
+      html += '<div><div class="epx-display" style="font-size:21px;font-weight:700;">' + current.ja + '</div>'
+        + '<div style="margin-top:12px;font-size:14px;line-height:1.6;">' + current.example + '</div>'
+        + '<div style="margin-top:4px;font-size:13px;opacity:.6;">' + current.exampleJa + '</div></div>';
+    }
+    html += '</div>';
+    html += '<div style="font-size:13px;line-height:1.7;opacity:.8;margin-top:14px;padding-top:12px;border-top:1px dashed rgba(18,33,61,.15);">' + current.note + '</div>';
+    html += '<div style="display:flex;justify-content:space-between;margin-top:16px;gap:8px;">'
+      + '<button class="epx-btn epx-btn-secondary" data-action="card-prev" ' + (v.index===0?'disabled':'') + '>前へ</button>'
+      + '<button class="epx-btn" style="background:' + (known?'#2F6E68':'transparent') + ';color:' + (known?'#fff':'#12213D') + ';border:1px solid rgba(18,33,61,.3);" data-action="toggle-known">' + (known?'覚えた ✓':'覚えたにする') + '</button>'
+      + '<button class="epx-btn epx-btn-secondary" data-action="card-next" ' + (v.index===pool.length-1?'disabled':'') + '>次へ</button>'
+      + '</div>';
+  } else {
+    if (!v.quiz) {
+      html += '<div style="text-align:center;padding:20px 0;"><p style="margin-bottom:16px;">この範囲から' + Math.min(8,pool.length) + '問出題します。</p>'
+        + '<button class="epx-btn epx-btn-primary" data-action="start-vocab-quiz">クイズを始める</button></div>';
+    } else if (!v.finished) {
+      var q = v.quiz[v.qIndex];
+      html += '<div class="epx-eyebrow">Q ' + (v.qIndex+1) + ' / ' + v.quiz.length + '</div>'
+        + '<div class="epx-progress-track" style="margin:8px 0 18px;"><div class="epx-progress-fill" style="width:' + ((v.qIndex/v.quiz.length)*100) + '%;"></div></div>'
+        + '<div class="epx-display" style="font-size:18px;font-weight:700;margin-bottom:16px;">「' + q.promptJa + '」を表す単語は？</div>';
+      q.choices.forEach(function(c){
+        var cls = 'epx-choice';
+        if (v.selected !== null) {
+          if (c.id === q.answerId) cls += ' correct';
+          else if (c.id === v.selected) cls += ' incorrect';
+          else cls += ' dim';
+        }
+        html += '<button class="' + cls + '" data-action="select-vocab-answer" data-choice="' + c.id + '" ' + (v.selected!==null?'disabled':'') + '>' + c.word + '</button>';
+      });
+      if (v.selected !== null) {
+        var correctItem = getVocabById(q.answerId);
+        html += renderVocabExplanation(correctItem);
+        html += '<button class="epx-btn epx-btn-primary" data-action="next-vocab-question">' + (v.qIndex+1>=v.quiz.length?'結果を見る':'次の問題へ') + '</button>';
+      }
+    } else {
+      html += '<div style="text-align:center;padding:20px 0;"><div class="epx-eyebrow">RESULT</div>'
+        + '<div class="epx-display" style="font-size:32px;font-weight:700;margin:8px 0;">' + v.score + ' / ' + v.quiz.length + '</div>'
+        + '<button class="epx-btn epx-btn-primary" data-action="start-vocab-quiz">もう一度</button></div>';
+    }
+  }
+  return html;
+}
+
+function buildGrammarTab() {
+  var pool = grammarPool();
+  if (!pool.length) return '<div>該当する問題がありません。</div>';
+  var g = S.grammar;
+
+  if (g.finished) {
+    var finalScore = g.answers.filter(function(a){return a.correct;}).length;
+    var wrong = g.answers.filter(function(a){return !a.correct;});
+    var html = '<div style="text-align:center;padding:12px 0 24px;"><div class="epx-eyebrow">RESULT</div>'
+      + '<div class="epx-display" style="font-size:32px;font-weight:700;margin:8px 0;">' + finalScore + ' / ' + pool.length + '</div>'
+      + '<button class="epx-btn epx-btn-primary" data-action="restart-grammar-quiz">もう一度</button></div>';
+    if (wrong.length) {
+      html += '<div class="epx-eyebrow" style="margin-bottom:8px;">復習ポイント</div>';
+      wrong.forEach(function(w){
+        html += '<div style="border:1px solid rgba(18,33,61,.15);border-radius:10px;padding:14px;margin-bottom:12px;">'
+          + '<div style="font-size:14px;font-weight:700;">' + w.item.sentence.replace('___', '【' + w.item.choices[w.item.answerIndex] + '】') + '</div>'
+          + renderExplanation(w.item.explain)
+          + '</div>';
+      });
+    }
+    return html;
+  }
+
+  var current = pool[g.qIndex];
+  var parts = current.sentence.split('___');
+  var html2 = '<div class="epx-eyebrow">Q ' + (g.qIndex+1) + ' / ' + pool.length + ' ・ ' + current.level + '</div>'
+    + '<div class="epx-progress-track" style="margin:8px 0 18px;"><div class="epx-progress-fill" style="width:' + ((g.qIndex/pool.length)*100) + '%;"></div></div>'
+    + '<div style="font-size:17px;line-height:1.7;margin-bottom:16px;">' + parts[0] + '<span class="epx-mono" style="border-bottom:2px solid #12213D;padding:0 6px;">______</span>' + parts[1] + '</div>';
+  current.choices.forEach(function(c,i){
+    var cls = 'epx-choice';
+    if (g.selected !== null) {
+      if (i===current.answerIndex) cls += ' correct';
+      else if (i===g.selected) cls += ' incorrect';
+      else cls += ' dim';
+    }
+    html2 += '<button class="' + cls + '" data-action="select-grammar-answer" data-index="' + i + '" ' + (g.selected!==null?'disabled':'') + '>' + String.fromCharCode(97+i) + ') ' + c + '</button>';
+  });
+  if (g.selected !== null) {
+    html2 += renderExplanation(current.explain);
+    html2 += '<button class="epx-btn epx-btn-primary" data-action="next-grammar-question">' + (g.qIndex+1>=pool.length?'結果を見る':'次の問題へ') + '</button>';
+  }
+  return html2;
+}
+
+function buildReadingTab() {
+  var r = S.reading;
+  if (!r.selectedId) {
+    var html = '<div class="epx-eyebrow" style="margin-bottom:10px;">READING PASSAGES</div>';
+    READING.forEach(function(p){
+      var attempts = S.progress.readingAttempts.filter(function(a){return a.passageId===p.id;});
+      var best = attempts.length ? Math.max.apply(null, attempts.map(function(a){return Math.round(a.score/a.total*100);})) : null;
+      html += '<button class="epx-passage-btn" data-action="select-passage" data-id="' + p.id + '">'
+        + '<div style="display:flex;justify-content:space-between;"><div class="epx-display" style="font-weight:700;">' + p.title + '</div>'
+        + '<div class="epx-mono" style="font-size:12px;opacity:.6;">' + p.level + '</div></div>'
+        + '<div style="font-size:13px;opacity:.6;margin-top:4px;">設問' + p.questions.length + '問' + (best!==null?' ・ 自己ベスト ' + best + '%':'') + '</div></button>';
+    });
+    return html;
+  }
+  var passage = READING.filter(function(p){return p.id===r.selectedId;})[0];
+  var score = passage.questions.filter(function(q,i){return r.answers[i]===q.answerIndex;}).length;
+  var allAnswered = passage.questions.every(function(q,i){return r.answers[i]!==undefined;});
+  var html2 = '<button class="epx-btn epx-btn-secondary" style="margin-bottom:14px;" data-action="back-to-passages">← 一覧に戻る</button>'
+    + '<div class="epx-eyebrow">' + passage.level + '</div>'
+    + '<div class="epx-display" style="font-size:19px;font-weight:700;margin:6px 0 14px;">' + passage.title + '</div>'
+    + '<div style="font-size:14px;line-height:1.8;white-space:pre-line;background:#fff;border:1px solid rgba(18,33,61,.12);border-radius:12px;padding:18px;margin-bottom:20px;">' + passage.text + '</div>';
+  passage.questions.forEach(function(q,qi){
+    html2 += '<div style="margin-bottom:20px;"><div style="font-weight:700;margin-bottom:8px;">' + (qi+1) + '. ' + q.q + '</div>';
+    q.choices.forEach(function(c,ci){
+      var sel = r.answers[qi];
+      var cls = 'epx-choice';
+      if (sel !== undefined) {
+        if (ci===q.answerIndex) cls += ' correct';
+        else if (ci===sel) cls += ' incorrect';
+        else cls += ' dim';
+      }
+      html2 += '<button class="' + cls + '" data-action="select-reading-answer" data-qi="' + qi + '" data-ci="' + ci + '" ' + (sel!==undefined?'disabled':'') + '>' + String.fromCharCode(97+ci) + ') ' + c + '</button>';
+    });
+    if (r.answers[qi] !== undefined) html2 += renderExplanation(q.explain);
+    html2 += '</div>';
+  });
+  if (allAnswered) {
+    html2 += '<div style="text-align:center;padding:12px 0;"><div class="epx-display" style="font-size:22px;font-weight:700;">スコア: ' + score + ' / ' + passage.questions.length + '</div></div>';
+  }
+  return html2;
+}
+
+function statBlock(label,value,sub){
+  return '<div style="border:1px solid rgba(18,33,61,.12);border-radius:12px;padding:16px;">'
+    + '<div style="font-size:12px;opacity:.6;">' + label + '</div>'
+    + '<div class="epx-display" style="font-size:23px;font-weight:700;margin:4px 0;">' + value + '</div>'
+    + '<div style="font-size:11px;opacity:.5;">' + sub + '</div></div>';
+}
+function buildProgressTab() {
+  var p = S.progress;
+  var vocabPct = Math.round((p.vocabKnownIds.length / VOCAB.length) * 100);
+  var grammarAvg = p.grammarAttempts.length ? Math.round(p.grammarAttempts.reduce(function(s,a){return s+a.score/a.total;},0)/p.grammarAttempts.length*100) : null;
+  var readingCompleted = {};
+  p.readingAttempts.forEach(function(a){ readingCompleted[a.passageId]=true; });
+  var readingCompletedCount = Object.keys(readingCompleted).length;
+  var readingAvg = p.readingAttempts.length ? Math.round(p.readingAttempts.reduce(function(s,a){return s+a.score/a.total;},0)/p.readingAttempts.length*100) : null;
+  return '<div class="epx-eyebrow" style="margin-bottom:14px;">LEARNING RECORD</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">'
+    + statBlock('語彙 習得率', vocabPct+'%', p.vocabKnownIds.length + ' / ' + VOCAB.length + '語')
+    + statBlock('文法 平均正答率', grammarAvg!==null?grammarAvg+'%':'—', p.grammarAttempts.length + '回挑戦')
+    + statBlock('リーディング 平均正答率', readingAvg!==null?readingAvg+'%':'—', readingCompletedCount + ' / ' + READING.length + '文章完了')
+    + statBlock('継続日数', p.streak+'日', p.lastStudyDate?('最終学習: ' + p.lastStudyDate):'未学習')
+    + '</div>'
+    + '<button class="epx-btn epx-btn-secondary" style="margin-top:24px;" data-action="reset-progress">学習記録をリセット</button>';
+}
+
+/* ------------------------------------------------------------------ */
+/* Render + event dispatch                                              */
+/* ------------------------------------------------------------------ */
+
+function render() {
+  var body = '';
+  if (S.tab === 'vocab') body = buildVocabTab();
+  else if (S.tab === 'grammar') body = buildGrammarTab();
+  else if (S.tab === 'reading') body = buildReadingTab();
+  else if (S.tab === 'progress') body = buildProgressTab();
+
+  document.getElementById('app').innerHTML =
+    buildTicketHeader()
+    + buildGateNav()
+    + '<div class="epx-card">' + body + '</div>'
+    + '<div class="epx-eyebrow" style="text-align:center;margin-top:24px;">CEFR B2–C2 ・ ADVANCED TOEIC / IELTS PREP ・ 回答後は講師解説付き ・ 学習記録はこの端末に自動保存されます</div>';
+}
+
+function handleAction(action, el) {
+  var v = S.vocab, g = S.grammar, r = S.reading;
+  if (action === 'set-tab') { S.tab = el.getAttribute('data-tab'); render(); return; }
+  if (action === 'set-level') { setLevel(el.getAttribute('data-level')); return; }
+
+  if (action === 'set-vocab-mode') {
+    v.mode = el.getAttribute('data-mode'); v.index=0; v.flipped=false; v.quiz=null; v.finished=false;
+    render(); return;
+  }
+  if (action === 'flip-card') { v.flipped = !v.flipped; render(); return; }
+  if (action === 'card-prev') { var pool1=vocabPool(); if (v.index>0){v.index--; v.flipped=false;} render(); return; }
+  if (action === 'card-next') { var pool2=vocabPool(); if (v.index<pool2.length-1){v.index++; v.flipped=false;} render(); return; }
+  if (action === 'toggle-known') {
+    var pool3 = vocabPool(); var current3 = pool3[v.index];
+    var set = S.progress.vocabKnownIds.slice();
+    var idx = set.indexOf(current3.id);
+    if (idx !== -1) set.splice(idx,1); else set.push(current3.id);
+    recordActivity({ vocabKnownIds: set });
+    render(); return;
+  }
+  if (action === 'start-vocab-quiz') {
+    var pool4 = vocabPool();
+    v.quiz = buildVocabQuiz(pool4, Math.min(8, pool4.length));
+    v.qIndex=0; v.selected=null; v.score=0; v.finished=false;
+    render(); return;
+  }
+  if (action === 'select-vocab-answer') {
+    if (v.selected !== null) return;
+    var choiceId = el.getAttribute('data-choice');
+    v.selected = choiceId;
+    if (choiceId === v.quiz[v.qIndex].answerId) v.score++;
+    render(); return;
+  }
+  if (action === 'next-vocab-question') {
+    if (v.qIndex+1 >= v.quiz.length) {
+      recordActivity({ vocabQuizAttempts: S.progress.vocabQuizAttempts.concat([{date:todayStr(), score:v.score, total:v.quiz.length}]) });
+      v.finished = true;
+    } else { v.qIndex++; v.selected=null; }
+    render(); return;
+  }
+
+  if (action === 'select-grammar-answer') {
+    if (g.selected !== null) return;
+    var i = parseInt(el.getAttribute('data-index'),10);
+    var poolG = grammarPool();
+    var currentG = poolG[g.qIndex];
+    g.selected = i;
+    g.answers.push({ item: currentG, selectedIndex:i, correct: i===currentG.answerIndex });
+    render(); return;
+  }
+  if (action === 'next-grammar-question') {
+    var poolG2 = grammarPool();
+    if (g.qIndex+1 >= poolG2.length) {
+      var finalScore = g.answers.filter(function(a){return a.correct;}).length;
+      recordActivity({ grammarAttempts: S.progress.grammarAttempts.concat([{date:todayStr(), score:finalScore, total:poolG2.length}]) });
+      g.finished = true;
+    } else { g.qIndex++; g.selected=null; }
+    render(); return;
+  }
+  if (action === 'restart-grammar-quiz') {
+    S.grammar = { pool: shuffle(grammarPool()), qIndex:0, selected:null, answers:[], finished:false };
+    render(); return;
+  }
+
+  if (action === 'select-passage') { r.selectedId = el.getAttribute('data-id'); r.answers = {}; render(); return; }
+  if (action === 'back-to-passages') { r.selectedId = null; r.answers = {}; render(); return; }
+  if (action === 'select-reading-answer') {
+    var qi = parseInt(el.getAttribute('data-qi'),10);
+    var ci = parseInt(el.getAttribute('data-ci'),10);
+    if (r.answers[qi] !== undefined) return;
+    r.answers[qi] = ci;
+    var passage = READING.filter(function(p){return p.id===r.selectedId;})[0];
+    var allAnswered = passage.questions.every(function(q,idx){return r.answers[idx]!==undefined;});
+    if (allAnswered) {
+      var score = passage.questions.filter(function(q,idx){return r.answers[idx]===q.answerIndex;}).length;
+      recordActivity({ readingAttempts: S.progress.readingAttempts.concat([{passageId:passage.id, date:todayStr(), score:score, total:passage.questions.length}]) });
+    }
+    render(); return;
+  }
+
+  if (action === 'reset-progress') {
+    if (!confirm('学習記録をすべてリセットしますか？この操作は取り消せません。')) return;
+    S.progress = defaultProgress();
+    saveProgress();
+    render(); return;
+  }
+}
+
+document.getElementById('app').addEventListener('click', function(e){
+  var el = e.target.closest('[data-action]');
+  if (!el) return;
+  handleAction(el.getAttribute('data-action'), el);
+});
+
+render();
+</script>
+</body>
+</html>
